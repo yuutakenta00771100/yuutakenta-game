@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yuutakenta game</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1020;color:white;font-family:Arial,sans-serif}
+header{padding:22px;text-align:center;background:#171c33;border-bottom:2px solid #55e6ff}
+h1{color:#55e6ff;font-size:30px}
+.hero{text-align:center;padding:45px 15px}
+.hero h2{font-size:38px}
+.hero p{color:#bbc5e5}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;padding:20px;max-width:900px;margin:auto}
+.card{background:#202744;padding:25px;border-radius:18px;text-align:center}
+.card .emoji{font-size:45px}
+button{background:#55e6ff;color:#101326;border:0;border-radius:10px;padding:13px 22px;font-weight:bold;font-size:16px;cursor:pointer;margin:6px}
+button:disabled{opacity:.5}
+.panel{display:none;text-align:center;background:#202744;margin:20px auto;padding:25px;border-radius:18px;max-width:600px}
+.panel.active{display:block}
+input{padding:12px;border-radius:8px;width:110px;font-size:18px}
+#tapbutton{width:90%;height:110px;font-size:25px;background:#ff67bd;color:white}
+footer{text-align:center;padding:30px;color:#9da9c9}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎮 yuutakenta game</h1>
+<p>MY ORIGINAL GAME WORLD</p>
+</header>
+
+<section class="hero">
+<h2>PLAY & HAVE FUN!</h2>
+<p>ようこそ！オリジナルゲームサイトへ！</p>
+<p>好きなゲームを選んで遊んでみよう！</p>
+</section>
+
+<h2 style="text-align:center">🎯 GAME SELECT</h2>
+
+<div class="games">
+<div class="card">
+<div class="emoji">⚡</div>
+<h2>10秒タップ</h2>
+<p>10秒間で何回タップできる？</p>
+<button onclick="openGame('tap')">プレイ！</button>
+</div>
+
+<div class="card">
+<div class="emoji">🔢</div>
+<h2>数字当て</h2>
+<p>1〜100の数字を当てよう！</p>
+<button onclick="openGame('guess')">プレイ！</button>
+</div>
+
+<div class="card">
+<div class="emoji">🧠</div>
+<h2>絵合わせ</h2>
+<p>同じ絵文字をそろえよう！</p>
+<button onclick="openGame('memory')">プレイ！</button>
+</div>
+</div>
+
+<div id="tap" class="panel">
+<h2>⚡ 10秒タップ</h2>
+<p>スコア：<span id="score">0</span></p>
+<p>残り時間：<span id="time">10</span>秒</p>
+<button onclick="startTap()">スタート</button>
+<br>
+<button id="tapbutton" onclick="hit()" disabled>タップ！！</button>
+<p id="tapmsg"></p>
+</div>
+
+<div id="guess" class="panel">
+<h2>🔢 数字当てゲーム</h2>
+<p>1〜100の数字を当ててね！</p>
+<input id="number" type="number" min="1" max="100">
+<button onclick="checkGuess()">決定</button>
+<button onclick="resetGuess()">やり直す</button>
+<p id="guessmsg">数字を入力してね！</p>
+</div>
+
+<div id="memory" class="panel">
+<h2>🧠 絵合わせ</h2>
+<p>同じ絵文字を2つ見つけよう！</p>
+<p>手数：<span id="moves">0</span></p>
+<div id="board" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div>
+<button onclick="newMemory()">やり直す</button>
+<p id="memmsg"></p>
+</div>
+
+<footer>© yuutakenta game</footer>
+
+<script>
+function openGame(id){
+document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+let score=0,time=10,timer,running=false;
+function startTap(){
+clearInterval(timer);
+score=0;time=10;running=true;
+document.getElementById('score').textContent=score;
+document.getElementById('time').textContent=time;
+document.getElementById('tapbutton').disabled=false;
+document.getElementById('tapmsg').textContent='スタート！';
+timer=setInterval(()=>{
+time--;
+document.getElementById('time').textContent=time;
+if(time<=0){
+clearInterval(timer);running=false;
+document.getElementById('tapbutton').disabled=true;
+document.getElementById('tapmsg').textContent='終了！ '+score+'回タップ！';
+}
+},1000);
+}
+function hit(){
+if(running){
+score++;
+document.getElementById('score').textContent=score;
+}
+}
+
+let answer=Math.floor(Math.random()*100)+1;
+function checkGuess(){
+let n=Number(document.getElementById('number').value);
+let m=document.getElementById('guessmsg');
+if(!Number.isInteger(n)||n<1||n>100){
+m.textContent='1〜100を入力してね！';return;
+}
+if(n===answer)m.textContent='🎉 正解！！おめでとう！';
+else if(n<answer)m.textContent='もっと大きい数字！';
+else m.textContent='もっと小さい数字！';
+}
+function resetGuess(){
+answer=Math.floor(Math.random()*100)+1;
+document.getElementById('number').value='';
+document.getElementById('guessmsg').textContent='新しい数字になったよ！';
+}
+
+let first=null,lock=false,moves=0,pairs=0;
+function newMemory(){
+let emojis=['🍎','🍎','🐱','🐱','⭐','⭐','🚀','🚀','🍉','🍉','🎮','🎮','🐸','🐸','🍩','🍩'];
+emojis.sort(()=>Math.random()-.5);
+first=null;lock=false;moves=0;pairs=0;
+document.getElementById('moves').textContent=0;
+document.getElementById('memmsg').textContent='';
+let board=document.getElementById('board');
+board.innerHTML='';
+emojis.forEach(e=>{
+let b=document.createElement('button');
+b.textContent='❔';
+b.dataset.value=e;
+b.dataset.done='';
+b.onclick=()=>{
+if(lock||b.dataset.done||b===first)return;
+b.textContent=e;
+if(!first){first=b;return;}
+moves++;
+document.getElementById('moves').textContent=moves;
+if(first.dataset.value===e){
+first.dataset.done='1';b.dataset.done='1';
+first=null;pairs++;
+if(pairs===8)document.getElementById('memmsg').textContent='🎉 全部そろった！クリア！';
+}else{
+let old=first;first=null;lock=true;
+setTimeout(()=>{
+old.textContent='❔';b.textContent='❔';lock=false;
+},700);
+}
+};
+board.appendChild(b);
+});
+}
+newMemory();
+</script>
+</body>
+</html>
